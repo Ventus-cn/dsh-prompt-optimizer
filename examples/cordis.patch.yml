@@ -1,0 +1,19 @@
+# 示例：把插件行插入 profile，并覆盖默认配置。
+#
+# 用法：把这段内容合并进你自己的 cordis 补丁层（或 profile 的 cordis.patch.yml）。
+# 注意：相同 id 的覆盖会整体替换 config，所以要么不写 config（用默认值），
+# 要么把想保留的键全部写出来。
+#
+# 下面注释掉的键演示了「强制指定改写模型」的写法。
+
+- insert:
+    - id: prompt-optimizer
+      name: '@local/dsh-prompt-optimizer'
+      config:
+        maxInputChars: 6000
+        maxOutputTokens: 1200
+        timeoutMs: 90000
+        # provider: deepseek-account
+        # model: deepseek-chat
+        # fallbackProvider: deepseek-account
+        # fallbackModel: deepseek-chat

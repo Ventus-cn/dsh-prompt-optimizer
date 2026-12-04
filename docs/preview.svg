@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" role="img" aria-label="A rough draft card with a sparkle button becoming a structured prompt card">
+  <defs>
+    <linearGradient id="po-accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c93ff"/>
+      <stop offset="1" stop-color="#4c6ef5"/>
+    </linearGradient>
+    <linearGradient id="po-muted" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#adb5bd"/>
+      <stop offset="1" stop-color="#868e96"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Draft: one loose paragraph, no structure -->
+  <g>
+    <rect x="40" y="96" width="248" height="116" rx="16" fill="none" stroke="#868e96" stroke-width="2.5"/>
+    <g stroke="url(#po-muted)" stroke-width="5" stroke-linecap="round">
+      <path d="M68 128h192"/>
+      <path d="M68 152h170"/>
+      <path d="M68 176h188"/>
+    </g>
+    <!-- The composer control that starts the rewrite -->
+    <circle cx="256" cy="192" r="17" fill="url(#po-accent)"/>
+    <path fill="#ffffff" d="M256 180.5c.9 5 3.5 7.6 8.5 8.5-5 .9-7.6 3.5-8.5 8.5-.9-5-3.5-7.6-8.5-8.5 5-.9 7.6-3.5 8.5-8.5z"/>
+  </g>
+
+  <!-- The rewrite itself -->
+  <g stroke="url(#po-accent)" stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M308 154h44"/>
+    <path d="M342 143l12 11-12 11"/>
+  </g>
+
+  <!-- Result: a titled, bulleted, bounded prompt -->
+  <g>
+    <rect x="368" y="52" width="232" height="196" rx="16" fill="none" stroke="url(#po-accent)" stroke-width="2.5"/>
+    <path d="M392 84h84" stroke="url(#po-accent)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M368 108h232" stroke="#adb5bd" stroke-width="2"/>
+    <g stroke="url(#po-accent)" stroke-width="4" stroke-linecap="round">
+      <path d="M392 136h14"/>
+      <path d="M392 166h14"/>
+      <path d="M392 196h14"/>
+    </g>
+    <g stroke="url(#po-muted)" stroke-width="4" stroke-linecap="round">
+      <path d="M418 136h150"/>
+      <path d="M418 166h128"/>
+      <path d="M418 196h158"/>
+    </g>
+    <path d="M392 224h118" stroke="#adb5bd" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 12" stroke-linejoin="round"/>
+  </g>
+</svg>

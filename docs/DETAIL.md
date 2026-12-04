@@ -1,0 +1,1 @@
+![A rough draft with the optimize button becoming a structured prompt](preview.svg)

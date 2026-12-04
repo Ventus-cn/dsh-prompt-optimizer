@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Prompt polish",
+    "description": "Turns the composer draft into a structured, executable prompt in one click, without sending it anywhere. The rewrite uses the session's model and falls back to the official DeepSeek account model, so each use costs one extra model request (two when the fallback runs). The button stays off while the draft is empty or holds @ references, which rewriting would drop. An optimize_prompt tool exposes the same rewrite to the agent.",
+    "detail": "docs/DETAIL.md"
+  }
+}

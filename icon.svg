@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36" role="img" aria-label="Prompt lines sharpened by a sparkle">
+  <defs>
+    <linearGradient id="po-lines" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c93ff"/>
+      <stop offset="1" stop-color="#4c6ef5"/>
+    </linearGradient>
+    <linearGradient id="po-spark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9aa9ff"/>
+      <stop offset="1" stop-color="#3b5bdb"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#po-lines)" stroke-width="2.4" stroke-linecap="round" fill="none">
+    <path d="M5 11h13"/>
+    <path d="M5 18h13"/>
+    <path d="M5 25h8"/>
+  </g>
+  <path fill="url(#po-spark)" d="M27.5 10Q29.6 15.4 35 17.5Q29.6 19.6 27.5 25Q25.4 19.6 20 17.5Q25.4 15.4 27.5 10Z"/>
+</svg>
