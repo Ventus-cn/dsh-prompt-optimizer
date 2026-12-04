@@ -4,7 +4,7 @@
  * One operation — rewrite a rough composer draft into an executable prompt —
  * with two callers: the composer button (through an authenticated `/api` route)
  * and the `optimize_prompt` tool (through the tool registry).
- * @module @local/dsh-prompt-optimizer
+ * @module @ventus-cn/dsh-prompt-optimizer
  */
 
 export const inject = ['tools']

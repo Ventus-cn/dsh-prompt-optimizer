@@ -2,6 +2,13 @@
 
 本项目的所有重要变更都记录在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.1] - 2026-12-04
+
+### 修复
+
+- 修正安装文档：官方安装方式改为 npm 包 `@ventus-cn/dsh-prompt-optimizer` 一条命令安装，并补充 Git 仓库安装与本地目录安装两条备选路径。
+- 统一 `index.js` 模块注释中的包名。
+
 ## [1.0.0] - 2026-12-04
 
 首次开源发布。
@@ -21,5 +28,5 @@
 
 ### 说明
 
-- 以本地目录方式安装，包名沿用 `@local/dsh-prompt-optimizer` 约定。
+- 以 npm 包 `@ventus-cn/dsh-prompt-optimizer` 发布，可一条命令安装。
 - 每次改写产生一次额外的模型请求（走兜底时两次），计入用户模型用量。

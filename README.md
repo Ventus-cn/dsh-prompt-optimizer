@@ -19,7 +19,7 @@
 - [数据与隐私](#数据与隐私)
 - [常见问题](#常见问题)
 - [开发](#开发)
-- [发布到 npm（可选）](#发布到-npm可选)
+- [发布与升级（维护者）](#发布与升级维护者)
 - [许可证](#许可证)
 
 ---
@@ -82,16 +82,52 @@
 - 至少配置了一个可用模型：官方 DeepSeek 账号，或任意自定义 provider。
 - 已打开一个会话（插件挂在会话输入框上）。
 
-### 方式一：插件管理器安装（推荐）
+### 方式一：一条命令安装（推荐）
+
+插件已发布到 npm：**`@ventus-cn/dsh-prompt-optimizer`**
+
+**图形界面（最省事）**
 
 1. 打开 DSH，进入 **插件 / Plugins**。
-2. 点击 **添加插件 / Add plugin**，选择**本地目录**，选中本仓库根目录（含 `package.json` 的那一层）。
-3. 在插件列表里确认出现 **提示词优化**，并处于启用状态。
-4. **新建一个会话**（旧会话不会自动挂载新插件），输入框左侧应出现 ✦ 按钮。
+2. 点 **添加插件 / Add plugin**，在包名输入框填 `@ventus-cn/dsh-prompt-optimizer`，回车。
+3. 安装完成后，确认 **提示词优化** 处于启用状态。
+4. **新建一个会话**（旧会话不会自动挂载），输入框左侧应出现 ✦ 按钮。
 
-> 以本地目录方式安装时，DSH 会把该目录以链接方式接入 profile，所以之后在本仓库里改代码，重启 DSH 即可生效；不会复制一份到别处。
+**让 Agent 代劳**
 
-### 方式二：手动 link（高级）
+直接对 DSH 说：
+
+> 帮我安装 DSH 插件 `@ventus-cn/dsh-prompt-optimizer`
+
+Agent 会调用 `plugin_manager` 完成安装与启用。
+
+**命令行**
+
+```bash
+dsh plugin add @ventus-cn/dsh-prompt-optimizer
+```
+
+要求 `pnpm` 在 PATH 上；`dsh` 不在 PATH 时用上面的图形界面即可。
+
+### 方式二：从 Git 仓库安装（跟踪最新代码）
+
+想用 main 分支上尚未发布的改动：
+
+```bash
+dsh plugin add github:Ventus-cn/dsh-prompt-optimizer
+```
+
+或在**添加插件**里填 `github:Ventus-cn/dsh-prompt-optimizer`。
+
+### 方式三：本地目录（开发者）
+
+1. 克隆本仓库到本地。
+2. **添加插件** → 选择**本地目录** → 选中仓库根目录（含 `package.json` 的那一层）。
+3. 新会话验证。
+
+> 本地目录是**链接安装**：改代码后重启 DSH 即生效，不会复制一份到别处。
+
+### 方式四：手动 link（不推荐）
 
 如果你更习惯直接改 profile 配置：
 
@@ -101,15 +137,17 @@
    ```json
    {
      "dependencies": {
-       "@local/dsh-prompt-optimizer": "link:D:/path/to/dsh-prompt-optimizer"
+       "@ventus-cn/dsh-prompt-optimizer": "^1.0.0"
      },
      "dsh": {
        "profile": {
-         "bundles": ["@local/dsh-prompt-optimizer"]
+         "bundles": ["@ventus-cn/dsh-prompt-optimizer"]
        }
      }
    }
    ```
+
+   > 用本地源码则写成 `"link:D:/path/to/dsh-prompt-optimizer"`。
 
 3. 在 profile 目录执行 `pnpm install`。
 4. 完全退出并重启 DSH。
@@ -140,7 +178,7 @@
 ```yaml
 - insert:
     - id: prompt-optimizer
-      name: '@local/dsh-prompt-optimizer'
+      name: '@ventus-cn/dsh-prompt-optimizer'
       config:
         maxInputChars: 12000
         maxOutputTokens: 2000
@@ -323,14 +361,28 @@ flowchart LR
 - 在 DSH 桌面版（profile `desktop`）上开发与验证，未测试其他版本。
 - Node.js ≥ 20（用到了 `AbortSignal.timeout` / `AbortSignal.any`；缺失时会自动降级为仅用调用方的取消信号）。
 
-## 发布到 npm（可选）
+## 发布与升级（维护者）
 
-本仓库默认以**本地目录**方式安装，包名沿用 DSH 的本地 bundle 约定 `@local/…`。如果你想发到 npm：
+### 发布新版本
 
-1. 把 `package.json` 的 `name` 改成 `dsh-prompt-optimizer`，删除 `"private": true`。
-2. 同步修改 `cordis.patch.yml` 里的 `name` 与 `client.js` 顶部的 `id`，三者必须一致。
-3. `npm publish --access public`。
-4. 更新 README 的安装步骤为 `npm i dsh-prompt-optimizer` + 在 profile 里 link。
+1. 修改 `package.json` 的 `version`（语义化版本）。
+2. 在 `CHANGELOG.md` 顶部补一条记录。
+3. 运行 `npm run check`，确认全部通过。
+4. 发布：`npm publish`
+
+`publishConfig.access` 已是 `public`，不需要再加 `--access public`。
+
+> **2FA 提示**：`@ventus-cn` 对写操作强制双因素认证，普通的 `npm login` 网页令牌**不能发布**（会报 `403 ... bypass 2fa enabled is required`）。需要在 npmjs.com 生成一个勾选 **Bypass 2FA** 的 Granular Access Token（权限 read and write），配置到 `.npmrc` 后再发布。
+
+### 包名一致性（必须三处相同）
+
+| 位置 | 字段 |
+| --- | --- |
+| `package.json` | `name` |
+| `cordis.patch.yml` | 插件行的 `name` |
+| `client.js` | 模块加载器的 `id` |
+
+三者不一致时插件不会加载；`npm run check` 会自动校验。
 
 ## 许可证
 

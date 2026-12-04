@@ -37,27 +37,45 @@ A model will understand it, then improvise: no acceptance criteria, no scope lim
 
 **Requirements:** DSH desktop (web UI), at least one configured model, and an open session.
 
-### Recommended: Plugin Manager
+### Recommended: one command
+
+The plugin is published to npm as **`@ventus-cn/dsh-prompt-optimizer`**.
 
 1. Open **Plugins**.
-2. **Add plugin** → choose a **local directory** → select the repository root (the folder with `package.json`).
+2. **Add plugin**, enter `@ventus-cn/dsh-prompt-optimizer`, press Enter.
 3. Confirm **Prompt polish** appears and is enabled.
 4. **Start a new session** — the ✦ button appears left of the composer.
 
-The directory is linked into the profile, so editing the repo and restarting DSH is enough to pick up changes.
+Or ask the agent: *“Install the DSH plugin `@ventus-cn/dsh-prompt-optimizer`.”*
+
+Or from a shell with `dsh` and `pnpm` on PATH:
+
+```bash
+dsh plugin add @ventus-cn/dsh-prompt-optimizer
+```
+
+### From Git (track main)
+
+```bash
+dsh plugin add github:Ventus-cn/dsh-prompt-optimizer
+```
+
+### From a local directory (developers)
+
+**Add plugin** → **local directory** → select the repository root. The directory is linked into the profile, so editing the repo and restarting DSH is enough to pick up changes.
 
 ### Advanced: manual link
 
-Add the repository to `%USERPROFILE%\.dsh\profiles\desktop\package.json`:
+Add the package to `%USERPROFILE%\.dsh\profiles\desktop\package.json`:
 
 ```json
 {
-  "dependencies": { "@local/dsh-prompt-optimizer": "link:D:/path/to/dsh-prompt-optimizer" },
-  "dsh": { "profile": { "bundles": ["@local/dsh-prompt-optimizer"] } }
+  "dependencies": { "@ventus-cn/dsh-prompt-optimizer": "^1.0.0" },
+  "dsh": { "profile": { "bundles": ["@ventus-cn/dsh-prompt-optimizer"] } }
 }
 ```
 
-Then run `pnpm install` in the profile and fully restart DSH. The Plugin Manager does the same thing with fewer ways to go wrong.
+Use `"link:D:/path/to/dsh-prompt-optimizer"` instead to follow a local checkout. Then run `pnpm install` in the profile and fully restart DSH.
 
 ## Configuration
 
@@ -76,7 +94,7 @@ All keys are optional:
 ```yaml
 - insert:
     - id: prompt-optimizer
-      name: '@local/dsh-prompt-optimizer'
+      name: '@ventus-cn/dsh-prompt-optimizer'
       config:
         maxInputChars: 12000
         maxOutputTokens: 2000

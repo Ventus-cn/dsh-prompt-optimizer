@@ -1,7 +1,9 @@
 {
-  "name": "@local/dsh-prompt-optimizer",
-  "version": "1.0.0",
-  "private": true,
+  "name": "@ventus-cn/dsh-prompt-optimizer",
+  "version": "1.0.1",
+  "publishConfig": {
+    "access": "public"
+  },
   "description": "DeepSeek Harness plugin: rewrite the composer draft into a structured, executable prompt with one click, and expose the same rewrite to the agent as an optimize_prompt tool.",
   "type": "module",
   "license": "MIT",

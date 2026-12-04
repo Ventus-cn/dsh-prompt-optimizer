@@ -8,7 +8,7 @@
 
 - insert:
     - id: prompt-optimizer
-      name: '@local/dsh-prompt-optimizer'
+      name: '@ventus-cn/dsh-prompt-optimizer'
       config:
         maxInputChars: 6000
         maxOutputTokens: 1200
