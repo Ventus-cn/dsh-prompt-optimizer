@@ -4,12 +4,14 @@
 # 注意：相同 id 的覆盖会整体替换 config，所以要么不写 config（用默认值），
 # 要么把想保留的键全部写出来。
 #
-# 下面注释掉的键演示了「强制指定改写模型」的写法。
+# 界面上点 ✦ 旁的齿轮也能改这些值（保存会写回 profile 并重新加载插件）。
 
 - insert:
     - id: prompt-optimizer
       name: '@ventus-cn/dsh-prompt-optimizer'
       config:
+        clarify: true
+        maxQuestions: 3
         maxInputChars: 6000
         maxOutputTokens: 1200
         timeoutMs: 90000

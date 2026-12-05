@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Prompt polish",
-    "description": "Turns the composer draft into a structured, executable prompt in one click, without sending it anywhere. The rewrite uses the session's model and falls back to the official DeepSeek account model, so each use costs one extra model request (two when the fallback runs). The button stays off while the draft is empty or holds @ references, which rewriting would drop. An optimize_prompt tool exposes the same rewrite to the agent.",
+    "description": "One-click rewriting beside the composer: the model first asks up to three high-value questions (scope, output shape, acceptance), you pick or type answers, and the draft is rewritten into a structured, executable prompt. The result never overwrites the draft directly — it opens a before/after view with highlighted differences, and only Apply writes it, with one-step undo. The gear opens settings for the character limit, output tokens, timeout, whether to ask first, and provider/model. @ references in the draft become placeholders and are restored afterwards, so their content is never lost (they become plain text once applied). Two model requests per optimization by default (questions + rewrite); a failed step retries on the official DeepSeek account model, up to four. The optimize_prompt tool exposes the same capability to the agent.",
     "detail": "docs/DETAIL.md"
   }
 }

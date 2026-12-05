@@ -24,5 +24,8 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
 
+      - name: Run tests
+        run: npm test
+
       - name: Run self-check
         run: node scripts/check.mjs

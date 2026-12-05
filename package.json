@@ -1,6 +1,6 @@
 {
   "name": "@ventus-cn/dsh-prompt-optimizer",
-  "version": "1.0.1",
+  "version": "1.2.0",
   "publishConfig": {
     "access": "public"
   },
@@ -29,7 +29,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "test": "node --test"
   },
   "exports": {
     ".": "./index.js",
@@ -40,10 +41,13 @@
   "files": [
     "index.js",
     "client.js",
+    "lib",
     "cordis.patch.yml",
     "locale/*.json",
     "docs",
     "examples",
+    "scripts",
+    "test",
     "icon.svg"
   ],
   "dsh": {

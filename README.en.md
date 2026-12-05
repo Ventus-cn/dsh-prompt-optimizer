@@ -22,15 +22,18 @@ A model will understand it, then improvise: no acceptance criteria, no scope lim
 
 | Capability | What it does |
 | --- | --- |
-| **One-click rewrite** | The ✦ button left of the composer turns the draft into a goal / constraints / requirements / output / acceptance structure. |
-| **In-place replace + undo** | The result lands in the composer and an ↶ restore button appears; the previous text stays recoverable until you edit again. |
-| **Never steals your typing** | If you keep typing while a rewrite runs, the result is held and applied only when you press ✓. |
+| **Ask first, then rewrite** | The model asks up to three high-value questions (scope, output shape, acceptance); you pick or type answers, and the rewrite follows. A clear draft gets no questions. |
+| **Before / after review** | The result never overwrites the draft: a panel shows both sides with line-level differences, and only **Apply** writes it. |
+| **One-click rewrite** | Turns the draft into a goal / constraints / requirements / output / acceptance structure. |
+| **Undo** | After applying, ↶ restores the previous text until you edit again. |
 | **Cancel by second click** | Clicking again aborts the request instead of queueing another. |
-| **Automatic model fallback** | Uses the session's selected model first; on failure it retries once with the official DeepSeek account model. |
-| **`@` reference guard** | Disabled while the draft holds `@` references, because rewriting would drop them. |
-| **Agent tool** | Registers `optimize_prompt` so the agent can polish a prompt for another model. |
+| **Automatic model fallback** | Uses the session's selected model first; on failure it retries with the official DeepSeek account model. |
+| **`@` references survive** | References become placeholders for the model and are restored afterwards, so their content is never lost. |
+| **Settings panel** | The gear next to ✦ edits the character limit, output tokens, timeout, whether to ask first, and provider/model, saved through the profile's config editor. |
+| **Expandable errors** | **Details** opens the full reason instead of hiding it in a tooltip. |
+| **Agent tool** | `optimize_prompt` accepts `clarify` (return questions) and `answers` (rewrite with them). |
 | **Bilingual UI** | Chinese and English, following the interface language. |
-| **Theme + keyboard accessible** | Uses DSH theme tokens, `aria-*` states, focus rings, and respects `prefers-reduced-motion`. |
+| **Theme + keyboard accessible** | Uses DSH theme tokens, `aria-*` states, Escape closes panels, focus rings, and `prefers-reduced-motion`. |
 | **No build, no deps** | Plain ESM. Install and use. |
 
 ## Install
@@ -83,13 +86,17 @@ All keys are optional:
 
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
+| `clarify` | boolean | `true` | Ask questions before rewriting. `false` restores one-click rewriting. |
+| `maxQuestions` | positive int | `3` | Maximum questions asked (max 5). |
 | `maxInputChars` | positive int | `6000` | Draft character cap (max 200000). |
-| `maxOutputTokens` | positive int | `1200` | Result token cap (max 8192). |
-| `timeoutMs` | positive int | `90000` | Deadline for the whole operation, fallback included (max 600000). |
+| `maxOutputTokens` | positive int | `1200` | Per-request output token cap (max 8192). |
+| `timeoutMs` | positive int | `90000` | Deadline **per phase** (questions, rewrite), fallback included (max 600000). |
 | `provider` | string | session model | Force the rewrite provider. **Must be paired with `model`.** |
 | `model` | string | session model | Force the rewrite model. |
 | `fallbackProvider` | string | official account | Provider used when the primary route fails. |
 | `fallbackModel` | string | first model of that provider | Model used for the fallback. |
+
+Every key is also editable in the UI: press the gear next to ✦. Saving writes the row's profile configuration and reloads the plugin.
 
 ```yaml
 - insert:
@@ -107,20 +114,24 @@ A patch row with a matching `id` replaces the **entire** `config`, so restate ev
 ## Usage
 
 1. Write a draft in the composer.
-2. Press ✦ — it spins and shows “Optimizing prompt…”.
-3. The draft is replaced; ↶ and “Optimized. Undo is available.” appear.
-4. Press ↶ to restore, or keep typing (which ends the undo window).
-5. Press ✦ again while it runs to cancel.
+2. Press ✦ — “Reading the draft…” while the model decides what to ask.
+3. If it has questions, a panel opens: pick options or type your own; leave a question empty to skip it, or choose **Skip and rewrite**.
+4. A **before / after** panel shows the result with line-level changes highlighted.
+5. **Apply** writes it into the composer; **Close** leaves the draft untouched.
+6. ↶ restores the previous text, until you edit again.
+7. Press ✦ again while it runs to cancel.
 
 | State | Meaning | Action |
 | --- | --- | --- |
 | ✦ | Idle | Click to rewrite |
-| Spinner | Running | Click again to cancel |
-| ✦ + ↶ + green text | Draft replaced | Click ↶ to restore |
-| ✦ + ✓ + green text | You edited during the run; result held | Click ✓ to apply |
-| Red text | Failed | Hover for the detail; auto-dismisses after 12s |
+| Spinner + “Reading the draft…” | Asking questions | Click again to cancel |
+| Question panel | Needs your input | Answer and continue, or skip |
+| Spinner + “Optimizing prompt…” | Rewriting | Click again to cancel |
+| Before / after panel | Waiting for review | Apply, or close |
+| ✦ + ↶ + green text | Applied | Click ↶ to restore |
+| Red text + Details | Failed | **Details** shows the full reason |
 
-The button is disabled while the draft is empty, contains `@` references, or a message is being sent.
+The button is disabled only while the draft is empty or a message is being sent.
 
 ### Agent tool `optimize_prompt`
 
@@ -128,25 +139,30 @@ The button is disabled while the draft is empty, contains `@` references, or a m
 | --- | --- | --- | --- |
 | `text` | string | yes | The draft, verbatim. |
 | `session_id` | string | no | Session whose model should rewrite it. |
+| `clarify` | boolean | no | Return the questions worth asking instead of the rewrite. Ask them, then call again with `answers`. |
+| `answers` | string | no | Extra constraints confirmed by the user. |
 
-The tool returns only the rewritten prompt text.
+The tool returns the rewritten prompt text, or the questions when `clarify` is set.
 
 ## How it works
 
 ```mermaid
 flowchart LR
   A[Draft] -->|click ✦| B[Client composer entry]
-  B -->|POST /api/prompt-optimizer/optimize| C[Host route]
+  B -->|① clarify| C[Host route]
   C --> D{Primary route}
   D -->|session model| E[LLM]
   E -->|failure| F{Fallback route}
   F -->|official DeepSeek account| E
-  C -->|rewritten text| B
-  B -->|replace or hold| A
+  C -->|questions| B
+  B -->|② answers| H[Question panel]
+  H -->|③ rewrite| C
+  C -->|text, references restored| B
+  B -->|before/after panel → apply| A
   G[Agent tool optimize_prompt] --> C
 ```
 
-`index.js` is the Host half (config, routing, model call, output cleanup, tool + API route). `client.js` is the Client half (composer widget, undo/hold/cancel, localized copy). Both callers share one implementation.
+`index.js` is the Host half (two-phase flow, routing, model call, reference placeholders, output cleanup, tool + two routes). `lib/pure.js` holds the side-effect-free helpers the tests cover. `client.js` is the Client half (composer widget, question panel, diff view, error details, settings). Both callers share one implementation.
 
 ## Privacy
 
@@ -156,19 +172,19 @@ flowchart LR
 - No third-party network requests.
 - This repository contains **no API keys**; `scripts/check.mjs` scans for common key patterns.
 - Disabling the plugin removes the button and the tool with no other side effects.
-- Each click costs **one** extra model request (two when the fallback runs).
+- Each optimization costs **two** model requests (questions + rewrite), up to four when fallback runs; set `clarify: false` for one.
 
 ## Development
 
 ```bash
-npm run check
+npm test        # 16 unit tests: pure helpers, tool and route registration
+npm run check   # manifest, syntax, locale, detail document, icon, secrets
 ```
-
-Checks JS syntax, manifest consistency, locale metadata, the single-image detail document, icon size, and secret patterns.
 
 - No build step; restart DSH after JS changes.
 - The detail document must stay a single image line (DSH convention).
 - Node.js ≥ 20.
+- Edit sources with an editor: this machine's PowerShell round-trips text through the local code page and mangles non-ASCII strings.
 
 ## License
 

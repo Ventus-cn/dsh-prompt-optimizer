@@ -157,7 +157,7 @@ if (manifest !== undefined && check(true, 'package.json parses')) {
   )
 
   // --------------------------------------------------------------- syntax
-  for (const file of ['index.js', 'client.js']) {
+  for (const file of ['index.js', 'client.js', 'lib/pure.js']) {
     const absolute = join(ROOT, file)
     if (!check(isFile(absolute), `${file} exists`)) continue
     const result = spawnSync(process.execPath, ['--check', absolute], { stdio: 'inherit' })
