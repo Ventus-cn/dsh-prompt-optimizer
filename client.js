@@ -46,9 +46,10 @@ window.__ModuleLoader__.load({
       detailTitle: '失败详情',
       close: '关闭',
       clarifyTitle: '先确认几件事',
-      clarifyHint: '回答得越具体，改写的提示词越贴合你的意图。留空即跳过该问题。',
+      clarifyHint: '回答得越具体，改写的提示词越贴合你的意图。标了「可多选」的问题可以同时选多项；留空即跳过该问题。',
       clarifySkip: '跳过，直接改写',
       clarifyGo: '按这些要求改写',
+      multi: '可多选',
       customPlaceholder: '其他（自己填写）',
       compareTitle: '对比：改写前 / 改写后',
       compareBefore: '改写前',
@@ -90,9 +91,10 @@ window.__ModuleLoader__.load({
       detailTitle: 'Failure details',
       close: 'Close',
       clarifyTitle: 'A few questions first',
-      clarifyHint: 'The more concrete the answer, the closer the rewrite lands. Leave a question empty to skip it.',
+      clarifyHint: 'The more concrete the answer, the closer the rewrite lands. Questions marked multi-select accept several answers at once; leave one empty to skip it.',
       clarifySkip: 'Skip and rewrite',
       clarifyGo: 'Rewrite with these answers',
+      multi: 'multi-select',
       customPlaceholder: 'Other (type your own)',
       compareTitle: 'Before / after',
       compareBefore: 'Before',
@@ -169,6 +171,7 @@ window.__ModuleLoader__.load({
       '.dspo-body{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:12px;padding-right:2px;}',
       '.dspo-q{display:flex;flex-direction:column;gap:6px;}',
       '.dspo-q-label{font-size:12.5px;color:var(--dsw-alias-label-primary,CanvasText);}',
+      '.dspo-q-hint{font-size:11px;color:var(--dsw-alias-label-tertiary,currentColor);}',
       '.dspo-chips{display:flex;flex-wrap:wrap;gap:6px;}',
       '.dspo-chip{padding:4px 10px;border-radius:999px;cursor:pointer;font:inherit;font-size:12px;',
       'border:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.32));',
@@ -547,8 +550,11 @@ window.__ModuleLoader__.load({
         if (panel === null || panel.kind !== 'clarify') return
         const rows = []
         for (const question of panel.questions) {
-          const value = (answers[question.id] ?? '').trim()
-          if (value !== '') rows.push({ ask: question.ask, answer: value })
+          const entry = answers[question.id] ?? { picked: [], text: '' }
+          const picked = Array.isArray(entry.picked) ? entry.picked : []
+          const text = typeof entry.text === 'string' ? entry.text : ''
+          if (picked.length === 0 && text.trim() === '') continue
+          rows.push({ ask: question.ask, picked, text })
         }
         const abort = new AbortController()
         controller.current = abort
@@ -603,10 +609,51 @@ window.__ModuleLoader__.load({
         : notice ?? (error === null ? null : { kind: 'error', text: error.text })
 
       const selectOption = (question, option) => {
-        setAnswers(current => ({
-          ...current,
-          [question.id]: current[question.id] === option ? '' : option,
-        }))
+        setAnswers(current => {
+          const previous = current[question.id] ?? { picked: [], text: '' }
+          const has = previous.picked.includes(option)
+          const picked = question.multiple === false
+            ? (has ? [] : [option])
+            : (has ? previous.picked.filter(item => item !== option) : [...previous.picked, option])
+          return { ...current, [question.id]: { ...previous, picked } }
+        })
+      }
+
+      const writeAnswer = (question, text) => {
+        setAnswers(current => {
+          const previous = current[question.id] ?? { picked: [], text: '' }
+          return { ...current, [question.id]: { ...previous, text } }
+        })
+      }
+
+      /** One clarification question: chips (multi or single) plus free text. */
+      const renderQuestion = question => {
+        const entry = answers[question.id] ?? { picked: [], text: '' }
+        const picked = Array.isArray(entry.picked) ? entry.picked : []
+        return h('div', { className: 'dspo-q', key: question.id },
+          h('div', { className: 'dspo-q-label' },
+            question.ask,
+            question.multiple === false ? null : h('span', { className: 'dspo-q-hint' }, ` · ${copy('multi')}`),
+          ),
+          question.options.length === 0 ? null : h('div', { className: 'dspo-chips' },
+            question.options.map(option => h('button', {
+              key: option,
+              type: 'button',
+              className: 'dspo-chip',
+              'data-on': picked.includes(option) ? 'true' : 'false',
+              'aria-pressed': picked.includes(option) ? 'true' : 'false',
+              onClick: () => { selectOption(question, option) },
+            }, option)),
+          ),
+          question.custom === false ? null : h('input', {
+            className: 'dspo-input',
+            type: 'text',
+            value: typeof entry.text === 'string' ? entry.text : '',
+            placeholder: copy('customPlaceholder'),
+            'aria-label': question.ask,
+            onChange: event => { writeAnswer(question, event.target.value) },
+          }),
+        )
       }
 
       return h('div', { className: 'dspo-root', ref: anchor },
@@ -659,30 +706,7 @@ window.__ModuleLoader__.load({
           h(CardHead, { title: copy('clarifyTitle'), closeLabel: copy('close'), onClose: () => { setPanel(null) } }),
           h('div', { className: 'dspo-note' }, copy('clarifyHint')),
           h('div', { className: 'dspo-body' },
-            panel.questions.map(question => h('div', { className: 'dspo-q', key: question.id },
-              h('div', { className: 'dspo-q-label' }, question.ask),
-              question.options.length === 0 ? null : h('div', { className: 'dspo-chips' },
-                question.options.map(option => h('button', {
-                  key: option,
-                  type: 'button',
-                  className: 'dspo-chip',
-                  'data-on': answers[question.id] === option ? 'true' : 'false',
-                  'aria-pressed': answers[question.id] === option ? 'true' : 'false',
-                  onClick: () => { selectOption(question, option) },
-                }, option)),
-              ),
-              question.custom === false ? null : h('input', {
-                className: 'dspo-input',
-                type: 'text',
-                value: answers[question.id] ?? '',
-                placeholder: copy('customPlaceholder'),
-                'aria-label': question.ask,
-                onChange: event => {
-                  const value = event.target.value
-                  setAnswers(current => ({ ...current, [question.id]: value }))
-                },
-              }),
-            )),
+            panel.questions.map(renderQuestion),
           ),
           h('div', { className: 'dspo-foot' },
             h('button', {

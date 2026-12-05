@@ -83,6 +83,18 @@ test('parseQuestions keeps well-formed questions and drops the rest', () => {
   assert.equal(parseQuestions(raw, 2).length, 2)
 })
 
+test('parseQuestions defaults to multi-select and honours an opt-out', () => {
+  const raw = JSON.stringify({
+    questions: [
+      { id: 'requirements', ask: '需要哪些保障？', options: ['幂等', '限流', '审计'] },
+      { id: 'scope', ask: '范围？', options: ['一个文件', '整条链路'], multiple: false },
+    ],
+  })
+  const questions = parseQuestions(raw, 3)
+  assert.equal(questions[0].multiple, true, 'multi-select is the default')
+  assert.equal(questions[1].multiple, false, 'a mutually exclusive question opts out')
+})
+
 test('parseQuestions tolerates prose and broken output', () => {
   assert.deepEqual(parseQuestions('not json at all', 3), [])
   assert.deepEqual(parseQuestions('', 3), [])
@@ -102,6 +114,17 @@ test('formatAnswers renders both accepted shapes', () => {
   assert.equal(
     formatAnswers([{ ask: '范围？', answer: '只看后端' }, { answer: '不要改测试' }, { ask: 'x', answer: '  ' }]),
     '- 范围？ → 只看后端\n- 不要改测试',
+  )
+})
+
+test('formatAnswers joins multi-select picks with free text', () => {
+  assert.equal(
+    formatAnswers([
+      { ask: '需要哪些保障？', picked: ['幂等', '限流'], text: '还要审计日志' },
+      { ask: '交付形式？', picked: ['补丁'], text: '' },
+      { ask: '空答案？', picked: [], text: '   ' },
+    ]),
+    '- 需要哪些保障？ → 幂等、限流、还要审计日志\n- 交付形式？ → 补丁',
   )
 })
 

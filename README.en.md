@@ -22,7 +22,7 @@ A model will understand it, then improvise: no acceptance criteria, no scope lim
 
 | Capability | What it does |
 | --- | --- |
-| **Ask first, then rewrite** | The model asks up to three high-value questions (scope, output shape, acceptance); you pick or type answers, and the rewrite follows. A clear draft gets no questions. |
+| **Ask first, then rewrite** | The model asks up to three high-value questions (scope, output shape, acceptance); you pick several options or type answers, and the rewrite follows. A clear draft gets no questions. |
 | **Before / after review** | The result never overwrites the draft: a panel shows both sides with line-level differences, and only **Apply** writes it. |
 | **One-click rewrite** | Turns the draft into a goal / constraints / requirements / output / acceptance structure. |
 | **Undo** | After applying, ↶ restores the previous text until you edit again. |
@@ -115,7 +115,7 @@ A patch row with a matching `id` replaces the **entire** `config`, so restate ev
 
 1. Write a draft in the composer.
 2. Press ✦ — “Reading the draft…” while the model decides what to ask.
-3. If it has questions, a panel opens: pick options or type your own; leave a question empty to skip it, or choose **Skip and rewrite**.
+3. If it has questions, a panel opens: pick **several** options (marked multi-select) or type your own; mutually exclusive questions stay single-choice. Leave a question empty to skip it, or choose **Skip and rewrite**.
 4. A **before / after** panel shows the result with line-level changes highlighted.
 5. **Apply** writes it into the composer; **Close** leaves the draft untouched.
 6. ↶ restores the previous text, until you edit again.
